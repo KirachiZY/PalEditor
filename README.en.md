@@ -54,9 +54,9 @@ Building the project, running its automated tests and opening the three offline 
 | Local file | Purpose | Put it here before building |
 | --- | --- | --- |
 | `oo2core_9_win64.dll` | Decompress game data for on-demand extraction and synchronization | `PalEditor\Util\oo2core_9_win64.dll` |
-| `UnrealPak.exe` and its runtime dependencies | Package mods using the Unreal Engine 5.1.1 toolchain | `PalEditor\Tools\UnrealPak.exe` |
+| `UnrealPak.exe` and its runtime dependencies | Optional. Package mods using the Unreal Engine 5.1.1 toolchain | `PalEditor\Tools\UnrealPak.exe` |
 
-The build copies these two files next to `PalEditor.exe` when present. You can also place them there after building. Supply any extra runtime libraries required by your UnrealPak build separately.
+**No manual UnrealPak setup is necessary.** The built-in writer exports uncompressed, unencrypted Pak v3 files for individual and combined modules. A locally supplied UnrealPak takes precedence. Oodle is only needed for extracting game data.
 
 ## After a game update
 
@@ -69,7 +69,7 @@ The build copies these two files next to `PalEditor.exe` when present. You can a
 | --- | --- |
 | Only the three offline pages open | Verify the Paks folder, Oodle and game version, then reopen the page. |
 | Empty table, unexpected fields or incomplete pair | Check that both files came from one version. A `Mappings.usmap` beside the executable takes priority over `Seed/Mappings.usmap`. |
-| Export fails | Check UnrealPak, its dependencies and output directory permissions. |
+| Export fails | Check output permissions, asset pairs and any optional local tool dependencies. |
 | Text appears in the wrong language | Check the target locale inside the Pak and isolate old caches. `Asset/zh` and `Asset/en` denote edit layers. |
 | Game ignores an export | Check the installation path, final Pak contents and competing mods. |
 

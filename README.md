@@ -60,9 +60,9 @@ dotnet build .\PalEditor\PalEditor.csproj -c Release --no-restore
 | 文件 | 用途 | 构建前放置位置 |
 | --- | --- | --- |
 | `oo2core_9_win64.dll` | 解压本机游戏主包，供动态模块和版本同步使用 | `PalEditor\Util\oo2core_9_win64.dll` |
-| `UnrealPak.exe` 及运行所需依赖 | 导出模组，打包环境以 Unreal Engine 5.1.1 为基准 | `PalEditor\Tools\UnrealPak.exe` |
+| `UnrealPak.exe` 及运行所需依赖 | 可选，打包环境以 Unreal Engine 5.1.1 为基准 | `PalEditor\Tools\UnrealPak.exe` |
 
-构建会把上表中的两个文件复制到程序目录。也可以在构建后直接放到 `PalEditor.exe` 旁。如果使用的 UnrealPak 依赖其他 DLL，请一并提供其运行环境。切勿把本地工具或完整主包提交到仓库。
+**无需复制 UnrealPak。** 未检测到本机 UnrealPak.exe 时，内置打包器直接生成未压缩、未加密的 Pak v3，支持单模块和批量导出。若已提供本机 UnrealPak，优先沿用原工具。Oodle 仅用于从游戏主包提取数据。
 
 ## 更新游戏后
 
@@ -75,7 +75,7 @@ dotnet build .\PalEditor\PalEditor.csproj -c Release --no-restore
 | --- | --- |
 | 能打开三页，其他页提示资源缺失 | 主包目录、Oodle 文件、游戏版本，然后重新进入目标页 |
 | 表为空、字段不对或提示资源不成对 | 备份后核对映射和同名 `.uasset` / `.uexp`。旧目录根部的 `Mappings.usmap` 会优先于 `Seed` 中的映射 |
-| 找不到打包工具 | 检查 `PalEditor.exe` 旁的 `UnrealPak.exe`、相关运行库和输出目录权限 |
+| 导出失败 | 检查输出目录权限、资源对和可选的本地工具依赖 |
 | 修改后游戏未生效 | 检查最终导出的 Pak、安装目录和其他覆盖同一资源的模组 |
 
 ## 依赖与来源

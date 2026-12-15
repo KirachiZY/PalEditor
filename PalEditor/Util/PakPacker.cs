@@ -34,7 +34,7 @@ namespace PalEditor.Util
         /// 安装目录是否含非 ASCII（中文等）。为 true 时启用备选英文工作区。
         /// </summary>
         public static bool NeedsAsciiFallback
-            => _needsAsciiFallback ??= !IsAsciiPath(ToolDirectory);
+            => _needsAsciiFallback ??= !IsAsciiPath(ToolDirectory) && File.Exists(Path.Combine(ToolDirectory, "UnrealPak.exe"));
 
         /// <summary>纯 ASCII 备选工作根（仅 NeedsAsciiFallback 时使用）。</summary>
         public static string WorkRoot => _workRoot ??= ResolveWorkRoot();
@@ -84,8 +84,12 @@ namespace PalEditor.Util
             string unrealPak = Path.Combine(toolDir, "UnrealPak.exe");
             string pakBat = Path.Combine(toolDir, "pak.bat");
 
-            if (!File.Exists(unrealPak) && !File.Exists(pakBat))
-                throw new FileNotFoundException("找不到 UnrealPak.exe / pak.bat，无法打包。", unrealPak);
+            // 公开源码默认使用内置打包器，单独的 pak.bat 不能说明本机装有 UnrealPak。
+            if (!File.Exists(unrealPak))
+            {
+                PakV3Writer.Pack(contentRoot, outputPakPath);
+                return;
+            }
 
             // 原始方案：安装目录无中文 → 直接在原地打包
             if (!NeedsAsciiFallback)

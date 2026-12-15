@@ -83,7 +83,7 @@ namespace PalEditor
                     HelpParagraph.Of(
                         HelpRun.Body("游戏路径应指向 "),
                         HelpRun.Path(@"...\steamapps\common\Palworld\Pal\Content\Paks"),
-                        HelpRun.Body("。首次提取需要本机的 Oodle 组件，导出需要 UnrealPak.exe。")),
+                        HelpRun.Body("。首次提取需要本机的 Oodle 组件，导出使用内置打包器，也可使用本机 UnrealPak.exe。")),
                     HelpParagraph.Body("批量导出可以分别打包，也可将多个模块合并。怪物分布只支持单独打包。不同模组修改相同的数据表时，请检查是否冲突。"),
                     HelpParagraph.Warn("勾选直接导出后，Pak 会写入你指定的游戏目录。删除已安装 Mod 会删除该目录里所有以 kzy_ 开头的 Pak 文件。"),
                     HelpParagraph.Strong("游戏更新后"),

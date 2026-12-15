@@ -45,7 +45,7 @@ namespace PalEditor.Util
 
     /// <summary>
     /// 通用 pak 打包助手：把若干批次的 uasset 按内容路径复制到纯英文临时目录，
-    /// 经 <see cref="PakPacker"/> 调用 UnrealPak.exe 打包，再让用户选择导出位置。
+    /// 经 <see cref="PakPacker"/> 打包，再让用户选择导出位置。
     /// 支持两种模式：
     ///  - 合并打包：所有选中批次打进同一个 pak；
     ///  - 分别打包（分批）：每个批次单独打一个 pak。
@@ -67,14 +67,6 @@ namespace PalEditor.Util
             {
                 MessageBox.Show("没有选择任何可导出的内容。", "提示",
                     MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            string unrealPak = Path.Combine(PakPacker.ToolDirectory, "UnrealPak.exe");
-            if (!File.Exists(unrealPak))
-            {
-                MessageBox.Show("导出需要 UnrealPak.exe。请将 Unreal Engine 5.1.1 的打包工具及所需依赖放在 PalEditor.exe 旁。",
-                    "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -183,7 +175,7 @@ namespace PalEditor.Util
         }
 
         /// <summary>
-        /// 调用 UnrealPak 打包（经 <see cref="PakPacker"/> 走纯英文工作区），
+        /// 打包（经 <see cref="PakPacker"/> 走纯英文工作区），
         /// 并将生成的 pak（带 <see cref="PakPrefix"/> 前缀）移动到目标位置。
         /// </summary>
         /// <param name="outputDir">非空时直接保存到该目录；为 null/空时弹出保存对话框</param>

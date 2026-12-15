@@ -25,7 +25,7 @@
 | 共享界面 | `Workspace/EditorTab.cs`、`Themes/EditorResources.xaml`、`Controls/PickerView.xaml` 和 `Controls/SearchPicker.cs` | 复用资源字典及选择器，避免每页各建一份索引 |
 | 历史修改 | `Assets/SnapshotPaths.cs`、`SnapshotReader.cs`、`Workspace/MainViewModel.SnapshotReplay.cs` | 读取 JSON，按 ID 重放到当前资产，最后刷新视图 |
 | 保存、批量导出 | `Workspace/MainViewModel.Export.cs`、`Export/ModuleCatalog.cs`、`Export/ExportPlanner.cs` | 先准备所选模块，再保存，再计算实际需要打包的文件 |
-| Pak 生成 | `Util/PakBatchExporter.cs`、`Util/PakPacker.cs` | 恢复游戏内目录和原名，调用 UnrealPak，处理含中文路径的工作区 |
+| Pak 生成 | `Util/PakBatchExporter.cs`、`Util/PakPacker.cs` | 恢复游戏内目录和原名，默认用 PakV3Writer 写包，本机有 UnrealPak 时优先使用 |
 
 当前有 14 个顶层页签和 15 个可保存模块。基地与建筑、帕鲁商店与物品商店、亲密度与科技共用页面。设置与使用说明不导出。修改页签顺序时，同步检查导航索引、子页选择和加载失败后的设置页跳转。
 
@@ -43,7 +43,7 @@
 随程序提供的 Seed/en ─────────────────────┼→ AssetStore → AssetVault → 表行与编辑模型
 用户保存的 Asset/zh ──────────────────────┘                         │
                     保存 ← 编辑模型 → Asset/zh 和适用的 Asset/vm 快照
-                    导出 → ExportPlanner → PakBatchExporter → UnrealPak
+                    导出 → ExportPlanner → PakBatchExporter → PakPacker → PakV3Writer 或本机 UnrealPak
 ```
 
 - **路径优先级**为编辑副本 `Asset/zh`、已同步原版 `Asset/en`、内置原版 `Seed/en`。`zh` 和 `en` 是历史目录名。代码使用 `Asset\Editor\…` 等逻辑名，物理路径由 `AssetMask` 转换。不要凭混淆文件名推测游戏内路径。
