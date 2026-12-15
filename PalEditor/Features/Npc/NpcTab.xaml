@@ -1,0 +1,412 @@
+﻿<app:EditorTab x:Class="PalEditor.NpcTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="NPC编辑" FontSize="16">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：NPC 列表 -->
+        <Border Grid.Column="0"
+            Background="{StaticResource CardBrush}"
+            CornerRadius="8"
+            Padding="10"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="1"
+            Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBox Grid.Row="0"
+                     Text="{Binding SearchNpcText, UpdateSourceTrigger=PropertyChanged}" Tag="FreeText"
+                     FontSize="14" Height="37" Width="220"
+                     Margin="5,0,0,4" VerticalContentAlignment="Center"
+                     ToolTip="NPC检索">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="Padding" Value="8,0"/>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <ListBox Grid.Row="1"
+                     x:Name="NpcList"
+                     ItemsSource="{Binding FilteredNpcItems}"
+                     FontSize="16"
+                     SelectedItem="{Binding SelectedNpcItem, Mode=TwoWay}"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="2"
+                       Orientation="Horizontal"
+                       HorizontalAlignment="Center"
+                       Height="30"
+                       Margin="5,8,0,0">
+                    <Button Content="还原"
+                        Command="{Binding RestoreNpcCommand}"
+                        ToolTip="还原默认"
+                        FontSize="15"
+                        Background="{StaticResource SuccessBrush}"
+                        Width="70"
+                        Padding="8,4"/>
+                    <Button Content="保存"
+                        Command="{Binding SaveNpcCommand}"
+                        ToolTip="保存NPC信息"
+                        FontSize="15"
+                        Width="70"
+                        Margin="5,0,0,0"
+                        Padding="8,4"/>
+                    <Button Content="导出"
+                        Command="{Binding ExportNpcModCommand}"
+                        ToolTip="导出NPC模组"
+                        FontSize="15"
+                        Width="70"
+                        Margin="5,0,6,0"
+                        Padding="8,4"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：编辑区域 -->
+        <Border Grid.Column="1"
+            Margin="10,0,0,0"
+            Background="{StaticResource CardBrush}"
+            CornerRadius="8"
+            Padding="15"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="1"
+            Effect="{StaticResource CardShadow}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,5,0">
+                <StackPanel>
+                    <Grid IsEnabled="{Binding HasSelectedNpcItem}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 基础信息 -->
+                        <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                            <StackPanel>
+                                <Label Content="描述ID" FontSize="14"/>
+                                <TextBox FontSize="13" Height="45" IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                     Text="{Binding SelectedNpcItem.RowName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="名称" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                     Text="{Binding SelectedNpcItem.NameText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="尺寸" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                                      SelectedValue="{Binding SelectedNpcItem.Size, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{StaticResource SizeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource SizeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="属性1" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                                      SelectedValue="{Binding SelectedNpcItem.ElementType1, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{StaticResource ElementTypeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="属性2" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                                      SelectedValue="{Binding SelectedNpcItem.ElementType2, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{StaticResource ElementTypeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="AI视野反应" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                                      SelectedValue="{Binding SelectedNpcItem.AISightResponse, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{StaticResource AISightResponseOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource AISightResponseDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- 战斗属性 -->
+                        <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                            <StackPanel>
+                                <Label Content="生命种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Hp, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="近战种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.MeleeAttack, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="射击种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.ShotAttack, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="防御种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Defense, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="支援值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Support, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="制作速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.CraftSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="饱食度上限" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.MaxFullStomach, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="体力" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Stamina, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </Grid>
+
+                    <!-- 第二行：亲密度与敌方加成 -->
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                            <StackPanel>
+                                <Label Content="血量亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Friendship_HP, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="双攻亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Friendship_ShotAttack, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="防御亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Friendship_Defense, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="制作亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Friendship_CraftSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                            <StackPanel>
+                                <Label Content="敌方目标生命加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.EnemyMaxHPRate, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="敌方目标受到伤害加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.EnemyReceiveDamageRate, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="敌方目标伤害加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.EnemyInflictDamageRate, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="敌方技能冷却率" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.EnemyWazaCoolTimeRate, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="捕获率修正" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.CaptureRateCorrect, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="售价" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.Price, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="经验倍率" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.ExpRatio, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Label Content="状态抗性提升率" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.StatusResistUpRate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </Grid>
+
+                    <!-- 第三行：移动速度 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="移动速度" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="休息移动" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.SlowWalkSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="行走速度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WalkSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="跑步速度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.RunSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="加速狂飙" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.RideSprintSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="搬运速度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.TransportSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="游泳速度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.SwimSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="游泳冲刺" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.SwimDashSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="进食量(1-9)" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.FoodAmount, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 第五行：工作适应性 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="工作适应性(1-10)" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="生火" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_EmitFlame, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="浇水" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Watering, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="播种" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Seeding, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="发电" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_GenerateElectricity, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="手工" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Handcraft, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="采集" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Collection, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="砍伐" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Deforest, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="挖矿" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Mining, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="炼油" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_OilExtraction, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="制药" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_ProductMedicine, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="冷却" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Cool, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="运输" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_Transport, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="牧场" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" Text="{Binding SelectedNpcItem.WorkSuitability_MonsterFarm, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 第七行：自带词条 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="自带词条 " FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,4,0">
+                                    <Label Content="词条1" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedNpcItem.PassiveSkill1, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4,0,0,0">
+                                    <Label Content="词条2" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedNpcItem.PassiveSkill2, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,8,4,0">
+                                    <Label Content="词条3" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedNpcItem.PassiveSkill3, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="4,8,0,0">
+                                    <Label Content="词条4" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedNpcItem.PassiveSkill4, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</app:EditorTab>

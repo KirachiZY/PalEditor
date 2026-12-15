@@ -1,0 +1,105 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>d7uga-qq9da-001.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>PalEditor</AssemblyName>
+    <RootNamespace>PalEditor</RootNamespace>
+    <Product>PalEditor</Product>
+    <Version>1.0.3</Version>
+  </PropertyGroup>
+
+  <!-- 沿用已验证的 UAssetAPI 本地构建，磁盘文件名为 PalUasset.dll。 -->
+  <ItemGroup>
+    <Reference Include="UAssetAPI">
+      <HintPath>Util\PalUasset.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <!-- 源文件在 Util\；运行时只需 exe 根目录一份，由下方 Target 拷贝，避免再生成 Util\ 副本 -->
+    <None Update="Util\PalUasset.dll" TargetPath="PalUasset.dll" CopyToPublishDirectory="PreserveNewest">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <Visible>True</Visible>
+    </None>
+  </ItemGroup>
+
+  <!-- Costura 嵌入后会删输出目录中的引用 DLL；生成结束后拷到 exe 根目录，并去掉旧名 UAssetAPI.dll -->
+  <Target Name="CopyPalUasset" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Util\PalUasset.dll" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Delete Files="$(OutputPath)UAssetAPI.dll" Condition="Exists('$(OutputPath)UAssetAPI.dll')" />
+    <Delete Files="$(OutputPath)Util\PalUasset.dll" Condition="Exists('$(OutputPath)Util\PalUasset.dll')" />
+    <Delete Files="$(OutputPath)Util\oo2core_9_win64.dll" Condition="Exists('$(OutputPath)Util\oo2core_9_win64.dll')" />
+  </Target>
+
+  <ItemGroup>
+    <None Remove="photo\基拉祈期待.png" />
+    <None Remove="photo\基拉祈生气.png" />
+    <None Remove="photo\基拉祈震惊.png" />
+    <None Remove="photo\平淡.png" />
+    <None Remove="photo\开心.png" />
+    <None Remove="photo\猫猫大头.png" />
+    <None Remove="photo\疑惑.png" />
+  </ItemGroup>
+
+  <!-- 发布只含三大启动模块和匹配的映射。本机缓存与用户修改不参与构建或发布。 -->
+  <ItemGroup>
+    <None Update="Seed\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Asset\**\*" />
+    <!-- 打包器由开发者放到本机 Tools 目录，不提交到 Git。 -->
+    <None Update="Tools\UnrealPak.exe" TargetPath="UnrealPak.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 临时诊断子目录不得编入主工程 -->
+  <ItemGroup>
+    <Compile Remove="_diag\**" />
+    <None Remove="_diag\**" />
+    <EmbeddedResource Remove="_diag\**" />
+    <Page Remove="_diag\**" />
+  </ItemGroup>
+
+  <!-- 源在 Util\；运行时与 UnrealPak.exe 同级（exe 根目录），勿拷到输出 Util\ -->
+  <ItemGroup>
+    <None Include="Util\pak.bat">
+      <Link>pak.bat</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Oodle 从本地开发环境提供，源码构建和内置三页无需该文件。 -->
+    <None Update="Util\oo2core_9_win64.dll" TargetPath="oo2core_9_win64.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CleanupUtilPakDuplicates" AfterTargets="Build">
+    <Delete Files="$(OutputPath)Util\pak.bat" Condition="Exists('$(OutputPath)Util\pak.bat')" />
+    <Delete Files="$(OutputPath)Util\oo2core_9_win64.dll" Condition="Exists('$(OutputPath)Util\oo2core_9_win64.dll')" />
+  </Target>
+
+  <ItemGroup>
+    <Content Include="d7uga-qq9da-001.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CUE4Parse" Version="1.2.2" />
+    <PackageReference Include="Costura.Fody" Version="6.0.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="photo\2.png" />
+    <Resource Include="photo\基拉祈期待.png" />
+    <Resource Include="photo\基拉祈生气.png" />
+    <Resource Include="photo\基拉祈震惊.png" />
+    <Resource Include="photo\平淡.png" />
+    <Resource Include="photo\开心.png" />
+    <Resource Include="photo\猫猫大头.png" />
+    <Resource Include="photo\疑惑.png" />
+  </ItemGroup>
+
+</Project>

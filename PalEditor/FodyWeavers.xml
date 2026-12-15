@@ -1,0 +1,10 @@
+﻿<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
+  <!-- CUE4Parse / Oodle 含原生库，嵌入后无法按路径加载，保留为输出目录旁路 DLL -->
+  <Costura>
+    <ExcludeAssemblies>
+      CUE4Parse
+      OodleDotNet
+      CUE4Parse-Natives
+    </ExcludeAssemblies>
+  </Costura>
+</Weavers>

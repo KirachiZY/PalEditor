@@ -1,0 +1,377 @@
+﻿<app:EditorTab x:Class="PalEditor.ShopTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="商店编辑" FontSize="16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 二级子栏目（横向，置于上方） -->
+        <ListBox Grid.Row="0" Style="{StaticResource SubTabListBoxStyle}"
+             ItemsSource="{Binding ShopSubTabs}"
+             SelectedItem="{Binding SelectedShopSubTab, Mode=TwoWay}"/>
+
+        <!-- 内容：帕鲁商店 -->
+        <Grid Grid.Row="1" Margin="0,8,0,0"
+          Visibility="{Binding IsShopPalTabSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：商店列表 -->
+            <Border Grid.Column="0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8" Padding="10"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <ListBox Grid.Row="0"
+                         x:Name="ShopCreateList"
+                         ItemsSource="{Binding FilteredShopCreateItems}"
+                         FontSize="16"
+                         SelectedItem="{Binding SelectedShopCreateItem, Mode=TwoWay}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="1"
+                           Orientation="Horizontal"
+                           HorizontalAlignment="Center"
+                           Height="30"
+                           Margin="5,8,0,0">
+                        <Button Content="还原"
+                            Command="{Binding RestoreShopCreateCommand}"
+                            ToolTip="还原默认"
+                            FontSize="15"
+                            Background="{StaticResource SuccessBrush}"
+                            Width="70"
+                            Padding="8,4"/>
+                        <Button Content="保存"
+                            Command="{Binding SaveShopCreateCommand}"
+                            ToolTip="保存商店数据"
+                            FontSize="15"
+                            Width="70"
+                            Margin="5,0,0,0"
+                            Padding="8,4"/>
+                        <Button Content="导出"
+                            Command="{Binding ExportShopCreateModCommand}"
+                            ToolTip="导出模组"
+                            FontSize="15"
+                            Width="70"
+                            Margin="5,0,6,0"
+                            Padding="8,4"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧：编辑面板 -->
+            <ScrollViewer Grid.Column="1" Margin="8,0,0,0"
+                      VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding HasSelectedShopCreateItem, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <GroupBox Header="基础信息">
+                        <StackPanel>
+                            <Label Content="商店名" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                 Text="{Binding SelectedShopCreateItem.RowName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="最大丢失帕鲁回收数量" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" Text="{Binding SelectedShopCreateItem.MaxLostPalNum, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="最大随机帕鲁数量" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" Text="{Binding SelectedShopCreateItem.CharacterNum, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="商店帕鲁最低等级" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" Text="{Binding SelectedShopCreateItem.MinCharacterLevel, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="最高等级" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" Text="{Binding SelectedShopCreateItem.MaxCharacterLevel, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="帕鲁售卖列表" Margin="0,10,0,0">
+
+                        <StackPanel>
+                            <Button Content="新增" Command="{Binding AddShopPalIdCommand}"
+
+      HorizontalAlignment="right" Width="120" Height="35" Margin="0,10,0,10" FontSize="14" Foreground="White"/>
+                            <ItemsControl ItemsSource="{Binding SelectedShopCreateItem.CharacterIds}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <app:PalPicker Grid.Column="0"
+                                                       ItemsSource="{Binding Source={x:Static app:PalInfo.ShopCandidates}}"
+                                                       SelectedPalId="{Binding PalId, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <Button Grid.Column="1" Content="删除" Margin="6,0,0,0" Width="60" Height="25" FontSize="13"
+                                                Background="{StaticResource ErrorBrush}" Foreground="#FFFFFF"
+                                                Command="{Binding DataContext.RemoveShopPalIdCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- 内容：物品商店 -->
+        <Grid Grid.Row="1" Margin="0,8,0,0"
+          Visibility="{Binding IsShopItemTabSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8" Padding="10"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBox Grid.Row="0" Height="36" FontSize="13" Padding="8,0" Margin="0,0,0,8"
+                         Text="{Binding SearchItemShopCreateText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="FreeText" VerticalContentAlignment="Center"
+                         ToolTip="按商店名或物品检索"/>
+                    <ListBox Grid.Row="1"
+                         ItemsSource="{Binding FilteredItemShopCreateItems}"
+                         FontSize="15"
+                         SelectedItem="{Binding SelectedItemShopCreateItem, Mode=TwoWay}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Height="30" Margin="5,8,0,0">
+                        <Button Content="还原" Command="{Binding RestoreItemShopCommand}" FontSize="15"
+                            Background="{StaticResource SuccessBrush}" Width="70" Padding="8,4"/>
+                        <Button Content="保存" Command="{Binding SaveItemShopCommand}" FontSize="15"
+                            Width="70" Margin="5,0,0,0" Padding="8,4"/>
+                        <Button Content="导出" Command="{Binding ExportItemShopModCommand}" FontSize="15"
+                            Width="70" Margin="5,0,6,0" Padding="8,4"
+                            ToolTip="导出物品商店 Create + Lottery"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" Margin="8,0,0,0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding HasSelectedItemShopCreateItem, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <GroupBox Header="基础信息">
+                        <StackPanel>
+                            <Label Content="商店组名（RowName）" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsReadOnly="True"
+                                 Background="{StaticResource PanelBrush}"
+                                 Text="{Binding SelectedItemShopCreateItem.RowName}"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="售卖物品列表" Margin="0,10,0,0">
+                        <StackPanel>
+                            <Button Content="新增" Command="{Binding AddItemShopProductCommand}"
+                                HorizontalAlignment="Right" Width="120" Height="35"
+                                Margin="0,10,0,10" FontSize="14" Foreground="White"/>
+                            <ItemsControl ItemsSource="{Binding SelectedItemShopCreateItem.Products}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,8" Padding="8"
+                                            Background="{StaticResource PanelBrush}" CornerRadius="6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <app:ItemPicker Grid.Row="0" Grid.Column="0"
+                                                    ItemsSource="{Binding Source={x:Static app:ItemInfo.ShopCandidates}}"
+                                                    SelectedItemId="{Binding StaticItemId, UpdateSourceTrigger=PropertyChanged}"/>
+                                                <Button Grid.Row="0" Grid.Column="1" Content="删除"
+                                                    Margin="6,0,0,0" Width="60" Height="45" FontSize="13"
+                                                    Background="{StaticResource ErrorBrush}" Foreground="#FFFFFF"
+                                                    Command="{Binding DataContext.RemoveItemShopProductCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                                <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" MinWidth="100"/>
+                                                        <ColumnDefinition Width="*" MinWidth="110"/>
+                                                        <ColumnDefinition Width="*" MinWidth="80"/>
+                                                        <ColumnDefinition Width="*" MinWidth="100"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                        <TextBlock Text="类型" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                                        <ComboBox Height="40" FontSize="14"
+                                                            VerticalContentAlignment="Center"
+                                                            ItemsSource="{Binding DataContext.ItemShopProductTypeOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            DisplayMemberPath="DisplayName" SelectedValuePath="Id"
+                                                            SelectedValue="{Binding ProductType, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                                        <TextBlock Text="覆盖价格(0=默认)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"
+                                                            ToolTip="填 0 时商店使用物品默认价；填正数则强制覆盖"/>
+                                                        <TextBox Height="40" FontSize="14" Margin="0" Padding="8,0"
+                                                            VerticalContentAlignment="Center" TextWrapping="NoWrap"
+                                                            Text="{Binding OverridePrice, UpdateSourceTrigger=PropertyChanged}"
+                                                            ToolTip="{Binding PriceHint}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                                        <TextBlock Text="数量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                                        <TextBox Height="40" FontSize="14" Margin="0" Padding="8,0"
+                                                            VerticalContentAlignment="Center" TextWrapping="NoWrap"
+                                                            Text="{Binding ProductNum, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="3">
+                                                        <TextBlock Text="库存(0=无限)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                                        <TextBox Height="40" FontSize="14" Margin="0" Padding="8,0"
+                                                            VerticalContentAlignment="Center" TextWrapping="NoWrap"
+                                                            Text="{Binding Stock, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,4,0,0" FontSize="12"
+                                                    Foreground="{StaticResource TextSecondaryBrush}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="默认价 {0} · {1}">
+                                                            <Binding Path="DefaultPriceText"/>
+                                                            <Binding Path="PriceHint"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- 内容：物品抽选 -->
+        <Grid Grid.Row="1" Margin="0,8,0,0"
+          Visibility="{Binding IsShopLotteryTabSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8" Padding="10"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBox Grid.Row="0" Height="40" FontSize="13" Padding="8,0" Margin="0,0,0,8"
+                         Text="{Binding SearchItemShopLotteryText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="FreeText" VerticalContentAlignment="Center" TextWrapping="NoWrap"
+                         ToolTip="按抽选表名或商店组名检索"/>
+                    <ListBox Grid.Row="1"
+                         ItemsSource="{Binding FilteredItemShopLotteryItems}"
+                         FontSize="15"
+                         SelectedItem="{Binding SelectedItemShopLotteryItem, Mode=TwoWay}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Height="30" Margin="5,8,0,0">
+                        <Button Content="还原" Command="{Binding RestoreItemShopCommand}" FontSize="15"
+                            Background="{StaticResource SuccessBrush}" Width="70" Padding="8,4"/>
+                        <Button Content="保存" Command="{Binding SaveItemShopCommand}" FontSize="15"
+                            Width="70" Margin="5,0,0,0" Padding="8,4"/>
+                        <Button Content="导出" Command="{Binding ExportItemShopModCommand}" FontSize="15"
+                            Width="70" Margin="5,0,6,0" Padding="8,4"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" Margin="8,0,0,0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding HasSelectedItemShopLotteryItem, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <GroupBox Header="基础信息">
+                        <StackPanel>
+                            <Label Content="抽选表名（RowName）" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsReadOnly="True"
+                                 Background="{StaticResource PanelBrush}"
+                                 Text="{Binding SelectedItemShopLotteryItem.RowName}"/>
+                            <TextBlock Margin="0,8,0,0" FontSize="12"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                Text="按权重会随机抽取出现的商店"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="抽选条目" Margin="0,10,0,0">
+                        <StackPanel>
+                            <Button Content="新增" Command="{Binding AddItemShopLotteryEntryCommand}"
+                                HorizontalAlignment="Right" Width="120" Height="35"
+                                Margin="0,10,0,10" FontSize="14"/>
+                            <ItemsControl ItemsSource="{Binding SelectedItemShopLotteryItem.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" Height="40" FontSize="14" Margin="0"
+                                                IsEditable="True"
+                                                ItemsSource="{Binding DataContext.ItemShopCreateItems, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                DisplayMemberPath="RowName"
+                                                Text="{Binding ShopGroupName, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <TextBox Grid.Column="1" Height="40" FontSize="14" Margin="6,0,0,0" Padding="8,0"
+                                                VerticalContentAlignment="Center" TextWrapping="NoWrap"
+                                                Text="{Binding Weight, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="权重"/>
+                                            <Button Grid.Column="2" Content="删除" Margin="6,0,0,0" Width="60" Height="40" FontSize="13"
+                                                Background="{StaticResource ErrorBrush}" Foreground="#FFFFFF"
+                                                Command="{Binding DataContext.RemoveItemShopLotteryEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</app:EditorTab>

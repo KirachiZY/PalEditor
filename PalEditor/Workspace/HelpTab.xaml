@@ -1,0 +1,232 @@
+﻿<app:EditorTab x:Class="PalEditor.HelpTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="使用说明" FontSize="16" Height="22" VerticalAlignment="Top">
+    <Grid>
+        <Border Background="{StaticResource CardBrush}"
+                CornerRadius="8"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Effect="{StaticResource CardShadow}"/>
+        <Border CornerRadius="8" Padding="12" ClipToBounds="True">
+            <ScrollViewer x:Name="HelpGuideScrollViewer" VerticalScrollBarVisibility="Auto" Padding="4,0">
+                <StackPanel Margin="4,4,4,16">
+
+                    <!-- 页头 -->
+                    <Border CornerRadius="12" Padding="16,12" Margin="0,0,0,14"
+                            BorderThickness="1" BorderBrush="#383F4D">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2A3344" Offset="0"/>
+                                <GradientStop Color="#1F2633" Offset="0.55"/>
+                                <GradientStop Color="#24352F" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <DockPanel LastChildFill="True">
+                            <Image DockPanel.Dock="Left" Source="/photo/2.png" Height="88"
+                                   Margin="0,0,14,0" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="使用说明" FontSize="22" FontWeight="Bold"
+                                           Foreground="#EEF2F7" Margin="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="15"
+                                           Foreground="#9BA5B8" LineHeight="20"
+                                           Text="有问题可以看使用说明,建议了解游戏,真正体验过游戏整个流程再进行修改～"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- 模块标签网格 -->
+                    <ItemsControl ItemsSource="{Binding HelpModules}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type app:HelpModuleItem}">
+                                <Button Command="{Binding DataContext.ToggleHelpModuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        Margin="5" Cursor="Hand"
+                                        Background="Transparent" BorderThickness="0"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch"
+                                        FocusVisualStyle="{x:Null}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="cardRoot"
+                                                    CornerRadius="12"
+                                                    BorderThickness="1.5"
+                                                    BorderBrush="#383F4D"
+                                                    Background="#1F242E"
+                                                    Padding="10,10,10,8"
+                                                    RenderTransformOrigin="0.5,0.5"
+                                                    MinHeight="118">
+                                                <Border.RenderTransform>
+                                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                </Border.RenderTransform>
+                                                <Border.Effect>
+                                                    <DropShadowEffect Color="#40000000" BlurRadius="8" ShadowDepth="2" Opacity="0.28"/>
+                                                </Border.Effect>
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="*"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <!-- 顶色条 -->
+                                                    <Border Grid.Row="0" Height="3" CornerRadius="2" Margin="0,0,0,8"
+                                                            Background="{Binding AccentBrush}" HorizontalAlignment="Stretch"/>
+                                                    <Grid Grid.Row="1">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="Bold"
+                                                                       Foreground="#EEF2F7" TextWrapping="Wrap"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <Image Grid.Column="1" Source="{Binding ImagePath}"
+                                                               Width="46" Height="46" Stretch="Uniform"
+                                                               Margin="6,0,0,0" VerticalAlignment="Top"
+                                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    </Grid>
+                                                    <TextBlock Grid.Row="2" Text="{Binding ExpandHint}"
+                                                               FontSize="11" Foreground="{Binding AccentBrush}"
+                                                               Margin="0,8,0,0" HorizontalAlignment="Right"/>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Trigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="cardRoot"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                 To="1.055" Duration="0:0:0.16">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <QuadraticEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetName="cardRoot"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                 To="1.055" Duration="0:0:0.16">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <QuadraticEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.EnterActions>
+                                                    <Trigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="cardRoot"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                 To="1" Duration="0:0:0.14"/>
+                                                                <DoubleAnimation Storyboard.TargetName="cardRoot"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                 To="1" Duration="0:0:0.14"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.ExitActions>
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                    <Setter TargetName="cardRoot" Property="BorderBrush" Value="{Binding AccentBrush}"/>
+                                                    <Setter TargetName="cardRoot" Property="Background" Value="#2A3340"/>
+                                                    <Setter TargetName="cardRoot" Property="Effect">
+                                                        <Setter.Value>
+                                                            <DropShadowEffect Color="#00D4AA" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- 展开详情面板 -->
+                    <Border x:Name="HelpDetailPanel"
+                            Margin="5,14,5,0" CornerRadius="14" Padding="16,14"
+                            BorderThickness="1.5"
+                            RenderTransformOrigin="0.5,0"
+                            Visibility="{Binding HasExpandedHelpModule, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Border.BorderBrush>
+                            <Binding Path="SelectedHelpModule.AccentBrush"/>
+                        </Border.BorderBrush>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#262C38" Offset="0"/>
+                                <GradientStop Color="#1C212B" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasExpandedHelpModule}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                     From="0" To="1" Duration="0:0:0.22"/>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                     From="0.86" To="1" Duration="0:0:0.28">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <BackEase Amplitude="0.35" EasingMode="EaseOut"/>
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                     From="0.96" To="1" Duration="0:0:0.22">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <QuadraticEase EasingMode="EaseOut"/>
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10" LastChildFill="True">
+                                <Image DockPanel.Dock="Right"
+                                       Source="{Binding SelectedHelpModule.ImagePath}"
+                                       Width="64" Height="64" Stretch="Uniform"
+                                       Margin="12,0,0,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border Height="3" Width="48" CornerRadius="2" HorizontalAlignment="Left"
+                                            Background="{Binding SelectedHelpModule.AccentBrush}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding SelectedHelpModule.Title}"
+                                               FontSize="22" FontWeight="Bold" Foreground="#EEF2F7"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBlock TextWrapping="Wrap"
+                                       FontSize="14"
+                                       LineHeight="24"
+                                       Margin="0,2,0,0"
+                                       local:HelpRichText.Paragraphs="{Binding SelectedHelpModule.Paragraphs}"/>
+
+                            <TextBlock Margin="0,12,0,0" FontSize="11" Foreground="#687284"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</app:EditorTab>

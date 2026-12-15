@@ -1,0 +1,286 @@
+﻿<app:EditorTab x:Class="PalEditor.WazaTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="技能编辑" FontSize="16">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：技能列表 -->
+        <Border Grid.Column="0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="4"
+                Padding="10,10,10,10"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 标题 -->
+                <TextBlock Grid.Row="0"
+       Text="技能列表"
+       FontSize="16"
+       FontWeight="SemiBold"
+       Margin="0,0,0,8"
+       Foreground="{StaticResource PrimaryBrush}"/>
+
+                <!-- 属性筛选 -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <ComboBox FontSize="14" Height="40" Width="220"
+                          SelectedValue="{Binding SelectedWazaElement, UpdateSourceTrigger=PropertyChanged}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                        <ComboBox.Items>
+                            <sys:String>全部</sys:String>
+                            <sys:String>Dark</sys:String>
+                            <sys:String>Earth</sys:String>
+                            <sys:String>Ice</sys:String>
+                            <sys:String>Fire</sys:String>
+                            <sys:String>Electricity</sys:String>
+                            <sys:String>Dragon</sys:String>
+                            <sys:String>Normal</sys:String>
+                            <sys:String>Water</sys:String>
+                            <sys:String>Leaf</sys:String>
+                            <sys:String>None</sys:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- 列表 -->
+                <ListBox Grid.Row="1"
+     ItemsSource="{Binding FilteredWazaItems}"
+     FontSize="16"
+     SelectedItem="{Binding SelectedWazaItem, Mode=TwoWay}"
+     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="Margin" Value="10,1"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                                            <ContentPresenter/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#1A3D35"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#2A3140"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding NameText}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                        <!-- 火属性 - 红色 -->
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Element}" Value="Fire">
+                                                <Setter Property="Foreground" Value="#FF3B30"/>
+                                            </DataTrigger>
+                                            <!-- 水属性 - 蓝色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Water">
+                                                <Setter Property="Foreground" Value="#007AFF"/>
+                                            </DataTrigger>
+                                            <!-- 冰属性 - 浅蓝色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Ice">
+                                                <Setter Property="Foreground" Value="#5AC8FA"/>
+                                            </DataTrigger>
+                                            <!-- 雷属性 - 紫色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Electricity">
+                                                <Setter Property="Foreground" Value="#FFA520"/>
+                                            </DataTrigger>
+                                            <!-- 草属性 - 绿色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Leaf">
+                                                <Setter Property="Foreground" Value="#009900"/>
+                                            </DataTrigger>
+                                            <!-- 土属性 - 棕色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Earth">
+                                                <Setter Property="Foreground" Value="#994c00"/>
+                                            </DataTrigger>
+                                            <!-- 暗属性 - 深灰色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Dark">
+                                                <Setter Property="Foreground" Value="#990099"/>
+                                            </DataTrigger>
+                                            <!-- 龙属性 - 金色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Dragon">
+                                                <Setter Property="Foreground" Value="#cc00cc"/>
+                                            </DataTrigger>
+                                            <!-- 普通属性 - 灰色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="Normal">
+                                                <Setter Property="Foreground" Value="#FF9999"/>
+                                            </DataTrigger>
+                                            <!-- 无属性 - 浅灰色 -->
+                                            <DataTrigger Binding="{Binding Element}" Value="None">
+                                                <Setter Property="Foreground" Value="#C7C7CC"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- 按钮区域 -->
+                <StackPanel Grid.Row="2"
+        Orientation="Horizontal"
+        HorizontalAlignment="Center"
+        Height="30"
+        Margin="5,8,0,0">
+                    <Button Content="还原"
+       Command="{Binding  RestoreWazaCommand}"
+       ToolTip="还原默认"
+       FontSize="15"
+       Background="{StaticResource SuccessBrush}"
+       Width="70"
+       Padding="8,4"/>
+                    <Button Content="保存"
+      Command="{Binding SaveWazaCommand}"
+      ToolTip="保存修改"
+      FontSize="15"
+      Width="70"
+      Margin="5,0,0,0"
+      Padding="8,4"/>
+                    <Button Content="导出"
+        Command="{Binding ExportWazaModCommand}"
+        ToolTip="导出技能模组"
+        FontSize="15"
+        Width="70"
+        Margin="5,0,6,0"
+        Padding="8,4"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：编辑区域 -->
+        <Border Grid.Column="1"
+                Margin="10,0,0,0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8"
+                Padding="15"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,5,0">
+                <Grid IsEnabled="{Binding HasSelectedWazaItem}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 基础信息 -->
+                    <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                        <StackPanel>
+                            <Label Content="技能枚举" IsEnabled="False" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                 Text="{Binding SelectedWazaItem.WazaType}"/>
+
+                            <Label Content="属性" FontSize="14"/>
+                            <ComboBox FontSize="14" Height="45"
+                  SelectedValue="{Binding SelectedWazaItem.Element, UpdateSourceTrigger=PropertyChanged}"
+                  ItemsSource="{StaticResource ElementTypeOptions}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}" FontSize="14"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Content="威力(0-8250)" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.Power, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="镜头震动" FontSize="14"/>
+                            <ComboBox FontSize="14" Height="45"
+                  SelectedValue="{Binding SelectedWazaItem.CameraShake, UpdateSourceTrigger=PropertyChanged}"
+                  ItemsSource="{StaticResource CameraShakeOptions}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource CameraShakeDisplayConverter}}" FontSize="14"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Content="最小射程(大于0)" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.MinRange, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="最大射程(大于0)" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.MaxRange, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 冷却和效果 -->
+                    <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                        <StackPanel>
+                            <Label Content="冷却时间" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.CoolTime, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="附加效果Ⅰ" FontSize="14"/>
+                            <ComboBox FontSize="14" Height="45"
+                  SelectedValue="{Binding SelectedWazaItem.EffectType1, UpdateSourceTrigger=PropertyChanged}"
+                  ItemsSource="{StaticResource WazaEffectTypeOptions}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EffectType2DisplayConverter}}" FontSize="14"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Content="附加概率Ⅰ(0-255)" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.EffectValue1, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Label Content="附加效果Ⅱ" FontSize="14"/>
+                            <ComboBox FontSize="14" Height="45"
+                  SelectedValue="{Binding SelectedWazaItem.EffectType2, UpdateSourceTrigger=PropertyChanged}"
+                  ItemsSource="{StaticResource WazaEffectTypeOptions}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EffectType2DisplayConverter}}" FontSize="14"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Content="附加概率Ⅱ(0-255)" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45"
+                 Text="{Binding SelectedWazaItem.EffectValue2, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </GroupBox>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</app:EditorTab>

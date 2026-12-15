@@ -1,0 +1,191 @@
+﻿<Window x:Class="PalEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PalEditor.Util"
+        xmlns:app="clr-namespace:PalEditor"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        mc:Ignorable="d"
+        Title="PalEditor"
+        Height="720" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        FontSize="16"
+        Background="Transparent"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+
+
+    <!-- 无边框窗口外框 -->
+    <Border Background="{StaticResource WindowBackground}"
+            CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Grid Margin="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 自定义标题栏 -->
+            <Border Grid.Row="0" Background="{StaticResource HeaderGradient}"
+                Padding="16,12" CornerRadius="10,10,0,0"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左侧: 标题 -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="PalEditor"
+                               FontSize="22" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="v1.0.3"
+                               VerticalAlignment="Center"
+                               Margin="8,3,0,0"
+                               FontSize="14"
+                               Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                        <TextBlock VerticalAlignment="Center" Margin="40,0,0,0"
+                               Text="{Binding SelectedItem.NameText, StringFormat='正在编辑: {0}'}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SuccessBrush}"
+                               Visibility="{Binding IsPassiveSkillTabSelected}"/>
+
+                        <TextBlock VerticalAlignment="Center" Margin="40,0,0,0"
+                               Text="{Binding SelectedPartnerActivePal.DisplayText, Mode=OneWay, StringFormat='正在编辑: {0}'}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryBrush}"
+                               Visibility="{Binding IsPartnerSkillTabSelected}"/>
+
+                        <TextBlock VerticalAlignment="Center" Margin="40,0,0,0"
+                               Text="{Binding SelectedWazaItem.NameText, StringFormat='正在编辑: {0}'}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryBrush}"
+                               Visibility="{Binding IsWazaSkillTabSelected}"/>
+
+                        <TextBlock VerticalAlignment="Center" Margin="40,0,0,0"
+                               Text="{Binding SelectedMonsterItem.NameText, StringFormat='正在编辑: {0}'}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource ErrorBrush}"
+                               Visibility="{Binding IsMonsterTabSelected}"/>
+                    </StackPanel>
+
+                    <!-- 右侧: 窗口控制按钮 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-4,0,0">
+                        <Button Content="批量导出 Pak"
+                            Command="{Binding ExportBatchCommand}"
+                            ToolTip="将勾选的内容分类批量导出为 Pak"
+                            FontSize="14" FontWeight="Bold"
+                            Background="{StaticResource PrimaryBrush}"
+                            Foreground="#10241F"
+                            Width="120" Height="30"
+                            Margin="0,0,12,0"
+                            Padding="8,4"/>
+                        <Button Content="一键还原"
+                            Command="{Binding RestoreAllCommand}"
+                            ToolTip="还原全部已编辑的 uasset（从原始备份恢复）"
+                            FontSize="14" FontWeight="Bold"
+                            Background="#E67E22" Foreground="White"
+                            Width="100" Height="30"
+                            Margin="0,0,12,0"
+                            Padding="8,4"/>
+                        <Button x:Name="BtnMinimize" Width="36" Height="28" Margin="2,0"
+                            Click="BtnMinimize_Click" ToolTip="最小化"
+                            Background="Transparent" Padding="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bg" Background="Transparent" CornerRadius="6">
+                                        <TextBlock x:Name="minIcon" Text="─" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#383F4D"/>
+                                            <Setter TargetName="minIcon" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="BtnMaximize" Width="36" Height="28" Margin="2,0"
+                            Click="BtnMaximize_Click" ToolTip="最大化"
+                            Background="Transparent" Padding="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bg" Background="Transparent" CornerRadius="6">
+                                        <TextBlock x:Name="maxIcon" Margin="0,-5,0,0" Text="□" FontSize="20" Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#383F4D"/>
+                                            <Setter TargetName="maxIcon" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="BtnClose" Width="36" Height="28" Margin="2,0"
+                            Click="BtnClose_Click" ToolTip="关闭"
+                            Background="Transparent" Padding="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bg" Background="Transparent" CornerRadius="6">
+                                        <TextBlock x:Name="closeIcon" Text="✕" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#E74C3C"/>
+                                            <Setter TargetName="closeIcon" Property="Foreground" Value="White"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 主内容区 -->
+            <Grid Grid.Row="1" Margin="0,10,0,0">
+                <!-- 主内容区：TabControl -->
+                <TabControl x:Name="MainTabControl" SelectionChanged="TabControl_SelectionChanged">
+                    <TabControl.Style>
+                        <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSyncingGamePak}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TabControl.Style>
+                    <app:PassiveTab/>
+                    <app:PartnerTab/>
+                    <app:WazaTab/>
+                    <app:MonsterTab/>
+                    <app:NpcTab/>
+                    <app:BreedingTab/>
+                    <app:SpawnerTab/>
+                    <app:BaseCampTab/>
+                    <app:ShopTab/>
+                    <app:ItemsTab/>
+                    <app:ProgressTab/>
+                    <app:ArenaTab/>
+                    <app:SettingsTab/>
+                    <app:HelpTab/>
+                </TabControl>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,225 @@
+﻿<app:EditorTab x:Class="PalEditor.ItemsTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="物品编辑" FontSize="16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 二级子栏目 + 右上角操作（整表共用一个 uasset） -->
+        <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ListBox Grid.Column="0" Style="{StaticResource SubTabListBoxStyle}" Margin="0"
+                 ItemsSource="{Binding EquipmentSubTabs}"
+                 SelectedItem="{Binding SelectedEquipmentSubTab, Mode=TwoWay}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,4,0">
+                <Button Content="还原"
+                    Command="{Binding RestoreEquipmentCommand}"
+                    ToolTip="从基准还原整张物品 DataAsset"
+                    FontSize="13" Background="{StaticResource SuccessBrush}"
+                    MinWidth="72" Height="32" Padding="12,4" Margin="0,0,8,0"/>
+                <Button Content="保存"
+                    Command="{Binding SaveEquipmentCommand}"
+                    ToolTip="保存物品 DataAsset"
+                    FontSize="13" MinWidth="72" Height="32" Padding="12,4" Margin="0,0,8,0"/>
+                <Button Content="导出"
+                    Command="{Binding ExportEquipmentModCommand}"
+                    ToolTip="导出物品数据模组"
+                    FontSize="13" MinWidth="72" Height="32" Padding="12,4"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：物品列表 + 检索 -->
+            <Border Grid.Column="0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8" Padding="10"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBox Grid.Row="0" Height="40" FontSize="13" Padding="8,0" Margin="0,0,0,8"
+                         Text="{Binding SearchEquipmentText, UpdateSourceTrigger=PropertyChanged}" Tag="FreeText" VerticalContentAlignment="Center"
+                         ToolTip="按物品名或 ID 检索"
+                         LostFocus="EquipmentSearch_LostFocus"/>
+
+                    <ListBox Grid.Row="1"
+                         x:Name="EquipmentList"
+                         ItemsSource="{Binding FilteredEquipmentItems}"
+                         FontSize="15"
+                         SelectedItem="{Binding SelectedEquipmentItem, Mode=TwoWay}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- 右侧：编辑面板 -->
+            <ScrollViewer Grid.Column="1" Margin="8,0,0,0"
+                      VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding HasSelectedEquipmentItem, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <GroupBox Header="基础信息">
+                        <StackPanel>
+                            <Label Content="物品名" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center"
+                                 Tag="FreeText"
+                                 Text="{Binding SelectedEquipmentItem.NameText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="可修改。同族武器（如突击步枪 Default1~5）改其一，各品级名称会同步为相同文本。"/>
+                            <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,4"
+                                       Text="{Binding SelectedEquipmentItem.RowName, Mode=OneWay, StringFormat=ID：{0}}"/>
+
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowRank, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="Rank" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.Rank, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowRarity, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="稀有度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.Rarity, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowMaxStackCount, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="最大堆叠" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.MaxStackCount, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowPrice, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="价格" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.Price, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowTech, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="使用要求科技" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.TechnologyTreeLock, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowWeight, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="重量" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.Weight, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowDurability, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="耐久" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.Durability, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowMagazineSize, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Label Content="弹匣容量" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.MagazineSize, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="数值 / 效果" Margin="0,10,0,0"
+                          Visibility="{Binding ShowValueGroup, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowPhysicalAttack, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="攻击力" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.PhysicalAttackValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowSneakAttackRate, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="偷袭倍率" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.SneakAttackRate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowFloatValue1, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="穿深" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.FloatValue1, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowHPValue, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="HP 值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.HPValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowShieldValue, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="护盾值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.ShieldValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,4,6,0" Visibility="{Binding ShowDefense, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Label Content="{Binding DefenseLabel}" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.PhysicalDefenseValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </GroupBox>
+
+                    <GroupBox Header="配件效果" Margin="0,10,0,0"
+                          Visibility="{Binding ShowAccessoryGroup, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="效果 1" FontSize="14"/>
+                                    <ComboBox FontSize="14" Height="45" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding AccessoryEffectOptions}"
+                                          DisplayMemberPath="DisplayName" SelectedValuePath="RowName"
+                                          SelectedValue="{Binding SelectedEquipmentItem.PassiveSkillName1, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="效果 2" FontSize="14"/>
+                                    <ComboBox FontSize="14" Height="45" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding AccessoryEffectOptions}"
+                                          DisplayMemberPath="DisplayName" SelectedValuePath="RowName"
+                                          SelectedValue="{Binding SelectedEquipmentItem.PassiveSkillName2, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="效果 3" FontSize="14"/>
+                                    <ComboBox FontSize="14" Height="45" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding AccessoryEffectOptions}"
+                                          DisplayMemberPath="DisplayName" SelectedValuePath="RowName"
+                                          SelectedValue="{Binding SelectedEquipmentItem.PassiveSkillName3, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="效果 4" FontSize="14"/>
+                                    <ComboBox FontSize="14" Height="45" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding AccessoryEffectOptions}"
+                                          DisplayMemberPath="DisplayName" SelectedValuePath="RowName"
+                                          SelectedValue="{Binding SelectedEquipmentItem.PassiveSkillName4, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="食物 / 消耗效果" Margin="0,10,0,0"
+                          Visibility="{Binding ShowFoodGroup, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="饱食度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.RestoreSatiety, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="专注度" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.RestoreConcentration, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="Sanity" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.RestoreSanity, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,6,0">
+                                    <Label Content="HP 恢复" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45" VerticalContentAlignment="Center" Text="{Binding SelectedEquipmentItem.RestoreHealth, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</app:EditorTab>

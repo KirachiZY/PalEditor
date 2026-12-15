@@ -1,0 +1,194 @@
+﻿<app:EditorTab x:Class="PalEditor.BreedingTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="配种编辑" FontSize="16">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <!-- 左侧：配种列表 -->
+        <Border Grid.Column="0"
+            Background="{StaticResource CardBrush}"
+            CornerRadius="8"
+            Padding="15"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="1"
+            Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 搜索框 -->
+                <TextBox
+                Text="{Binding SearchCombiUniqueText, UpdateSourceTrigger=PropertyChanged}"
+                Tag="FreeText"
+                FontSize="14"
+                Height="37"
+                Width="220"
+                Margin="-10,0,0,4"
+                VerticalContentAlignment="Center">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="6">
+                                            <Grid>
+                                                <ScrollViewer x:Name="PART_ContentHost"
+                                                          Margin="{TemplateBinding Padding}"
+                                                          VerticalAlignment="Center"/>
+                                                <TextBlock Text="配种检索"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       Margin="8,0"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False"
+                                                       Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringToVisibilityConverter}}"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <!-- 列表 -->
+                <ListBox Grid.Row="1"
+                     x:Name="CombiUniqueList"
+                     ItemsSource="{Binding FilteredCombiUniqueItems}"
+                     FontSize="16"
+                     SelectedItem="{Binding SelectedCombiUniqueItem, Mode=TwoWay}"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- 按钮区域 -->
+                <StackPanel Grid.Row="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0">
+                    <StackPanel Orientation="Vertical">
+                        <Button Content="保存配种信息更改"
+                            Command="{Binding SaveCombiUniqueCommand}"
+                            ToolTip="保存配种信息更改"
+                            Height="30"
+                            FontSize="15"
+                            Width="220"
+                            Margin="1,0,6,0"
+                            Padding="8,4"/>
+                        <StackPanel Margin="0,5,0,0"  Orientation="Horizontal">
+                            <Button Content="还原"
+                                Command="{Binding RestoreCombiUniqueCommand}"
+                                ToolTip="还原默认"
+                                FontSize="15"
+                                Background="{StaticResource SuccessBrush}"
+                                Width="70"
+                                Margin="0,0,6,0"
+                                Padding="8,4"/>
+                            <Button Content="添加"
+                                Command="{Binding AddNewCombiUniqueItemCommand}"
+                                ToolTip="添加新的配种组合"
+                                Background="{StaticResource SecondaryBrush}"
+                                Height="30"
+                                FontSize="15"
+                                Width="70"
+                                Margin="0,0,6,0"
+                                Padding="8,4"/>
+                            <Button Content="导出"
+                                Command="{Binding ExportCombiUniqueModCommand}"
+                                ToolTip="导出配种模组"
+                                FontSize="15"
+                                Background="{StaticResource PrimaryBrush}"
+                                Width="70"
+                                Padding="8,4"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：编辑区域 -->
+        <Border Grid.Column="1"
+            Margin="10,0,0,0"
+            Background="{StaticResource CardBrush}"
+            CornerRadius="8"
+            Padding="15"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="1"
+            Effect="{StaticResource CardShadow}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,5,0">
+                <Grid IsEnabled="{Binding HasSelectedCombiUniqueItem}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 基础信息 -->
+                    <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                        <StackPanel>
+                            <Label Content="描述ID" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                 Text="{Binding SelectedCombiUniqueItem.RowName, UpdateSourceTrigger=PropertyChanged}"/>
+
+
+                            <Label Content="父亲" FontSize="14"/>
+                            <app:PalPicker SelectedPalId="{Binding SelectedCombiUniqueItem.ParentTribeA, UpdateSourceTrigger=PropertyChanged}"
+                                           ItemsSource="{Binding Source={x:Static app:PalInfo.CombiCandidates}}"/>
+
+
+                            <Label Content="子代" FontSize="14"/>
+                            <app:PalPicker SelectedPalId="{Binding SelectedCombiUniqueItem.ChildCharacterID, UpdateSourceTrigger=PropertyChanged}"
+                                           ItemsSource="{Binding Source={x:Static app:PalInfo.CombiCandidates}}"/>
+
+
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 配种结果 -->
+                    <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                        <StackPanel>
+
+                            <Label Content="啪啪啪策略" FontSize="14"/>
+                            <TextBox FontSize="14" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+Text="配种牧场"/>
+
+
+                            <Label Content="母亲" FontSize="14"/>
+                            <app:PalPicker SelectedPalId="{Binding SelectedCombiUniqueItem.ParentTribeB, UpdateSourceTrigger=PropertyChanged}"
+                                           ItemsSource="{Binding Source={x:Static app:PalInfo.CombiCandidates}}"/>
+
+                            <Label Visibility="Collapsed" Content="母亲性别" FontSize="14"/>
+                            <TextBox Visibility="Collapsed" FontSize="13" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                 Text="妈妈当然是女的"/>
+
+                            <Label  Visibility="Collapsed" Content="父亲性别" FontSize="14"/>
+                            <TextBox Visibility="Collapsed" FontSize="13" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                                 Text="爸爸当然是男的"/>
+                        </StackPanel>
+                    </GroupBox>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</app:EditorTab>

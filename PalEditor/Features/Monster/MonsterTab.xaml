@@ -1,0 +1,694 @@
+﻿<app:EditorTab x:Class="PalEditor.MonsterTab"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:local="clr-namespace:PalEditor.Util"
+               xmlns:app="clr-namespace:PalEditor"
+               xmlns:sys="clr-namespace:System;assembly=mscorlib"
+               mc:Ignorable="d"
+               Header="帕鲁编辑" FontSize="16">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：怪物列表 -->
+        <!-- 左侧：怪物列表 -->
+        <Border Grid.Column="0"
+    Background="{StaticResource CardBrush}"
+    CornerRadius="8"
+    Padding="10"
+    BorderBrush="{StaticResource BorderBrush}"
+    BorderThickness="1"
+    Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <!-- 新增搜索框行 -->
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Grid.Row="0">
+
+
+
+                    <!-- 新增搜索框 -->
+                    <TextBox
+             Text="{Binding SearchMonsterText, UpdateSourceTrigger=PropertyChanged}" Tag="FreeText" VerticalContentAlignment="Center"
+             FontSize="14"
+             Height="37"
+             Width="220"
+             Margin="5,-0,0,4">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6">
+                                                <Grid>
+                                                    <ScrollViewer x:Name="PART_ContentHost"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  VerticalAlignment="Center"/>
+                                                    <TextBlock Text="帕鲁检索"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="8,0"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringToVisibilityConverter}}"/>
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                </StackPanel>
+                <!-- 列表 -->
+                <ListBox Grid.Row="2"
+             x:Name="MonsterList"
+             ItemsSource="{Binding FilteredMonsterItems}"
+             FontSize="16"
+             SelectedItem="{Binding SelectedMonsterItem, Mode=TwoWay}"
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayText}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- 按钮区域 -->
+                <StackPanel Grid.Row="3"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                Height="30"
+                Margin="5,8,0,0">
+                    <Button Content="还原"
+                Command="{Binding RestoreMonsterCommand}"
+                ToolTip="还原默认"
+                FontSize="15"
+                Background="{StaticResource SuccessBrush}"
+                Width="70"
+                Padding="8,4"/>
+                    <Button Content="保存"
+                Command="{Binding SaveMonsterCommand}"
+                ToolTip="保存帕鲁信息"
+                FontSize="15"
+                Width="70"
+                Margin="5,0,0,0"
+                Padding="8,4"/>
+                    <Button Content="导出"
+                Command="{Binding ExportMonsterModCommand}"
+                ToolTip="导出怪物模组"
+                FontSize="15"
+                Width="70"
+                Margin="5,0,6,0"
+                Padding="8,4"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：编辑区域 -->
+        <Border Grid.Column="1"
+                Margin="10,0,0,0"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="8"
+                Padding="15"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,5,0">
+                <StackPanel>
+                    <Grid IsEnabled="{Binding HasSelectedMonsterItem}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 基础信息 -->
+                        <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                            <StackPanel>
+                                <Label Content="描述ID" FontSize="14"/>
+                                <TextBox FontSize="13" Height="45" IsEnabled='True' IsReadOnly="True" Background="{StaticResource PanelBrush}"
+                     Text="{Binding SelectedMonsterItem.RowName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="名称" FontSize="14" />
+                                <TextBox FontSize="14" Height="45" Tag="FreeText"
+                                         Text="{Binding SelectedMonsterItem.NameText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="可修改。Boss/变体若共用同一名称表条目，会一并同步（如 PinkCat 与 BOSS_PinkCat）。分布等下拉列表也会刷新。"/>
+
+                                <Label Content="称谓" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45" Tag="FreeText"
+                                         Text="{Binding SelectedMonsterItem.TitleText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="尺寸" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                      SelectedValue="{Binding SelectedMonsterItem.Size, UpdateSourceTrigger=PropertyChanged}"
+                      ItemsSource="{StaticResource SizeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource SizeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="属性1" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                      SelectedValue="{Binding SelectedMonsterItem.ElementType1, UpdateSourceTrigger=PropertyChanged}"
+                      ItemsSource="{StaticResource ElementTypeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="属性2" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                      SelectedValue="{Binding SelectedMonsterItem.ElementType2, UpdateSourceTrigger=PropertyChanged}"
+                      ItemsSource="{StaticResource ElementTypeOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource ElementTypeDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="种族性格" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                      SelectedValue="{Binding SelectedMonsterItem.AIResponse, UpdateSourceTrigger=PropertyChanged}"
+                      ItemsSource="{StaticResource AIResponseOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource AIResponseDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Label Content="战斗时音乐" FontSize="14"/>
+                                <ComboBox FontSize="14" Height="45"
+                      SelectedValue="{Binding SelectedMonsterItem.BattleBGM, UpdateSourceTrigger=PropertyChanged}"
+                      ItemsSource="{StaticResource BattleBGMOptions}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource BattleBGMDisplayConverter}}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- 战斗属性 -->
+                        <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                            <StackPanel>
+                                <Label Content="生命种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Hp, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="攻击种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.ShotAttack, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="防御种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Defense, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="近战种族值" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.MeleeAttack, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="血量亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Friendship_HP, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="双攻亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Friendship_ShotAttack, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="防御亲密度加成/等级" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Friendship_Defense, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="敌方目标生命加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.EnemyMaxHPRate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </Grid>
+
+                    <!-- 第二行：战斗属性2和移动速度 -->
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 战斗属性2 -->
+                        <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                            <StackPanel>
+                                <Label Content="敌方目标受到伤害加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.EnemyReceiveDamageRate, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="敌方目标伤害加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.EnemyInflictDamageRate, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="捕获率修正" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.CaptureRateCorrect, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="售价" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.Price, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="休息移动速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.SlowWalkSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="战斗行走速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.WalkSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="跑步速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.RunSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="作为敌人技能冷却加成" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.EnemyWazaCoolTimeRate, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <CheckBox FontSize="14" Content="无疼痛(超兽是没有痛觉的)"
+                          IsChecked="{Binding SelectedMonsterItem.IgnoreStunBool, UpdateSourceTrigger=PropertyChanged}"
+                          VerticalAlignment="Center" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- 移动速度 -->
+                        <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                            <StackPanel>
+                                <Label Content="加速狂飙速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.RideSprintSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="搬运工作移动速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.TransportSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="游泳速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.SwimSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="游泳冲刺速度" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.SwimDashSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="进食量(1-9)" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.FoodAmount, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Label Content="捕获率修正" FontSize="14"/>
+                                <TextBox FontSize="14" Height="45"
+                     Text="{Binding SelectedMonsterItem.CaptureRateCorrect, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </Grid>
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="帕鲁介绍" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <TextBox FontSize="14" Height="170" TextWrapping="Wrap" AcceptsReturn="True"
+                                     Tag="FreeText"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Text="{Binding SelectedMonsterItem.LongDescriptionText, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="动态渲染规则可以参考使用说明中的词条编辑"
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" FontStyle="Italic"/>
+                        </StackPanel>
+                    </GroupBox>
+                    <!-- 第三行：工作适应性 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="工作适应性(1-10)" FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="生火" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_EmitFlame, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="浇水" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Watering, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="播种" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Seeding, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="发电" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_GenerateElectricity, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="手工" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Handcraft, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="采集" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Collection, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="砍伐" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Deforest, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="挖矿" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Mining, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <Label Content="炼油" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_OilExtraction, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="制药" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_ProductMedicine, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="冷却" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Cool, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3">
+                                    <Label Content="运输" FontSize="14"/>
+                                    <TextBox FontSize="14" Height="45"
+                         Text="{Binding SelectedMonsterItem.WorkSuitability_Transport, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 第四行：被动技能 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="自带词条 " FontSize="16" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,4,0">
+                                    <Label Content="词条1" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedMonsterItem.PassiveSkill1, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4,0,0,0">
+                                    <Label Content="词条2" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedMonsterItem.PassiveSkill2, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,8,4,0">
+                                    <Label Content="词条3" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedMonsterItem.PassiveSkill3, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="4,8,0,0">
+                                    <Label Content="词条4" FontSize="14"/>
+                                    <app:PassivePicker Height="45" SelectedPassiveId="{Binding SelectedMonsterItem.PassiveSkill4, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Items}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 第五行：掌握技能 -->
+                    <GroupBox Margin="0,10,0,0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="等级掌握技能 " FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Border CornerRadius="0" Background="#27AE60"
+                                    BorderThickness="1" BorderBrush="#1E8449"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="+ 添 加"
+                                        Command="{Binding AddWazaMasterLevelCommand}"
+                                        FontSize="14" FontWeight="Bold"
+                                        Padding="16,6"
+                                        Background="Transparent" Foreground="White"
+                                        BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#1E8449"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Border>
+                            </Grid>
+
+                            <!-- 技能列表 -->
+                            <Border Background="{StaticResource PanelBrush}"
+                                CornerRadius="6"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                MaxHeight="260"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SelectedMonsterItem.WazaMasterLevels}">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="ItemsControl">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                                <ItemsPresenter/>
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="3,2" CornerRadius="5"
+                                                Background="{StaticResource CardBrush}"
+                                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                                <Grid Margin="8,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="70"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- 等级输入 -->
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="等级" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                        <TextBox Text="{Binding Level, UpdateSourceTrigger=PropertyChanged}"
+                                                             FontSize="14" FontWeight="SemiBold"
+                                                             Height="30" Padding="4,2"
+                                                             Foreground="{StaticResource PrimaryBrush}"/>
+                                                    </StackPanel>
+
+                                                    <!-- WazaID 输入 -->
+                                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                        <TextBlock Text="技能ID (WazaID)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                        <app:WazaPicker Height="32" SelectedWazaId="{Binding WazaID, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding DataContext.WazaItems, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                                    </StackPanel>
+
+                                                    <!-- 右侧删除按钮 -->
+                                                    <Border Grid.Column="2"
+                                                        CornerRadius="0"
+                                                        Background="#E74C3C"
+                                                        BorderThickness="1" BorderBrush="#C0392B"
+                                                        VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <Button Content="删 除"
+                                                            Command="{Binding DataContext.RemoveWazaMasterLevelCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip="删除此技能"
+                                                            FontSize="14" FontWeight="Bold"
+                                                            Padding="16,6"
+                                                            Background="Transparent" Foreground="White"
+                                                            BorderThickness="0">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="#C0392B"/>
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <!-- 提示文字 -->
+                            <TextBlock Text="学习的技能等级不要重复，不然只生效一个"
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="0,4,0,0" FontStyle="Italic"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 帕鲁掉落物品（按数据表原始结果拆分为普通/传说，二者不合并） -->
+                    <GroupBox Margin="0,10,0,0">
+                        <GroupBox.Resources>
+                            <DataTemplate x:Key="DropItemRowTemplate">
+                                <Grid Margin="4,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <app:ItemPicker Grid.Column="0" Margin="0,0,6,0"
+                                                SelectedItemId="{Binding ItemId}"
+                                                ItemsSource="{Binding Source={x:Static app:ItemInfo.AllItems}}"/>
+                                    <TextBox Grid.Column="1" Margin="0,0,6,0" Height="45"
+                                         Text="{Binding Rate, UpdateSourceTrigger=PropertyChanged}"
+                                         FontSize="14" VerticalContentAlignment="Center"/>
+                                    <TextBox Grid.Column="2" Margin="0,0,6,0" Height="45"
+                                         Text="{Binding Min, UpdateSourceTrigger=PropertyChanged}"
+                                         FontSize="14" VerticalContentAlignment="Center"/>
+                                    <TextBox Grid.Column="3" Margin="0,0,6,0" Height="45"
+                                         Text="{Binding Max, UpdateSourceTrigger=PropertyChanged}"
+                                         FontSize="14" VerticalContentAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </GroupBox.Resources>
+                        <StackPanel>
+                            <TextBlock Text="帕鲁掉落物品"
+                                   FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+
+                            <!-- 普通掉落 -->
+                            <TextBlock Text="普通掉落（Level 0）" FontSize="14" FontWeight="Bold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,4"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="300"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="80"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="物品" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="1" Text="掉落概率(%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="2" Text="最小数量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="3" Text="最大数量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </Grid>
+
+                            <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                MaxHeight="340"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SelectedMonsterItem.NormalDropItems}"
+                                         ItemTemplate="{StaticResource DropItemRowTemplate}">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="ItemsControl">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                                <ItemsPresenter/>
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                </ItemsControl>
+                            </Border>
+
+                            <!-- 传说掉落（仅在该帕鲁数据表存在传说掉落行时显示） -->
+                            <StackPanel Visibility="{Binding SelectedMonsterItem.HasLegendaryDrop, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    Margin="0,12,0,0">
+                                <TextBlock Text="传说掉落（Level 80）" FontSize="14" FontWeight="Bold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="物品" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="掉落概率(%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="最小数量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="最大数量" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Grid>
+
+                                <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    MaxHeight="340"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding SelectedMonsterItem.LegendaryDropItems}"
+                                             ItemTemplate="{StaticResource DropItemRowTemplate}">
+                                        <ItemsControl.Template>
+                                            <ControlTemplate TargetType="ItemsControl">
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                                    <ItemsPresenter/>
+                                                </ScrollViewer>
+                                            </ControlTemplate>
+                                        </ItemsControl.Template>
+                                    </ItemsControl>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 帕鲁介绍（长描述，对应 DT_PalLongDescriptionText） -->
+
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+    </Grid>
+</app:EditorTab>

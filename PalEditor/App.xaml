@@ -1,0 +1,17 @@
+﻿<Application x:Class="PalEditor.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PalEditor"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- 全局字体设置 -->
+        <Style TargetType="TextElement">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style TargetType="Control">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+        <!-- 注册转换器 -->
+    </Application.Resources>
+</Application>
